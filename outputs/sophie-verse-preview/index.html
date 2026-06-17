@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sophie-verse</title>
+    <style>
+      :root {
+        --black: #05040b;
+        --paper: #f8fbff;
+        --lime: #5cff9a;
+        --cyan: #50e7ff;
+        --pink: #ff5ac8;
+        --amber: #ffe766;
+        --coral: #ff7b5f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-width: 320px;
+        min-height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--black);
+        color: var(--paper);
+        font-family: "Big Caslon", "Big Caslon FB", Caslon, Georgia, serif;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .sophie-verse {
+        position: relative;
+        display: grid;
+        min-height: 100svh;
+        place-items: center;
+        padding: 28px 16px;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+          radial-gradient(circle at 18% 18%, rgba(255, 90, 200, 0.24), transparent 300px),
+          radial-gradient(circle at 83% 24%, rgba(80, 231, 255, 0.18), transparent 280px),
+          radial-gradient(circle at 50% 92%, rgba(255, 231, 102, 0.16), transparent 260px),
+          linear-gradient(145deg, #05040b 0%, #111020 48%, #070713 100%);
+      }
+
+      .stars,
+      .pixel-grid,
+      .scanlines {
+        position: absolute;
+        inset: -60px;
+        pointer-events: none;
+      }
+
+      .stars {
+        z-index: -3;
+        opacity: 0.78;
+        background-image:
+          radial-gradient(circle, rgba(248, 251, 255, 0.94) 0 1px, transparent 1.5px),
+          radial-gradient(circle, rgba(92, 255, 154, 0.72) 0 1px, transparent 1.6px),
+          radial-gradient(circle, rgba(255, 231, 102, 0.76) 0 1px, transparent 1.7px);
+        background-position:
+          0 0,
+          34px 48px,
+          72px 18px;
+        background-size:
+          92px 92px,
+          142px 142px,
+          188px 188px;
+      }
+
+      .stars-a {
+        animation: star-drift 18s linear infinite;
+      }
+
+      .stars-b {
+        opacity: 0.54;
+        transform: scale(1.3);
+        animation: star-drift 28s linear infinite reverse;
+      }
+
+      .pixel-grid {
+        z-index: -2;
+        opacity: 0.18;
+        background-image:
+          linear-gradient(rgba(80, 231, 255, 0.45) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 90, 200, 0.28) 1px, transparent 1px);
+        background-size: 34px 34px;
+        mask-image: radial-gradient(circle, black 0%, transparent 78%);
+      }
+
+      .scanlines {
+        z-index: 20;
+        inset: 0;
+        opacity: 0.13;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.18) 0 1px,
+          transparent 1px 6px
+        );
+        mix-blend-mode: screen;
+      }
+
+      .orbital-stage {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: min(100%, 1040px);
+        min-height: 560px;
+        height: min(78svh, 780px);
+        place-items: center;
+      }
+
+      .sophie-core {
+        position: absolute;
+        z-index: 6;
+        width: min(86vw, 680px);
+        text-align: center;
+        pointer-events: none;
+      }
+
+      h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: clamp(1.8rem, 5vw, 4.2rem);
+        font-weight: 500;
+        line-height: 0.94;
+        text-shadow:
+          4px 0 0 #15235c,
+          -4px 0 0 #6b123f,
+          0 4px 0 #000000,
+          0 0 24px rgba(80, 231, 255, 0.7);
+      }
+
+      h1 span {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .planet-float {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 5;
+        width: var(--planet-size);
+        aspect-ratio: 1;
+        animation: planet-idle var(--float-duration) ease-in-out infinite;
+        animation-delay: var(--float-delay);
+        transform: translate(-50%, -50%) translate(var(--planet-x), var(--planet-y));
+        will-change: transform;
+      }
+
+      .planet-sprite {
+        position: relative;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #ffffff;
+        font-weight: 600;
+        text-align: center;
+        text-shadow:
+          1px 2px 0 #000000,
+          0 0 8px rgba(0, 0, 0, 0.92);
+        cursor: pointer;
+      }
+
+      .planet-orb {
+        display: block;
+        width: var(--planet-size);
+        aspect-ratio: 1;
+        border: 4px solid transparent;
+        border-radius: 50%;
+        background-image: var(--planet-image);
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 124%;
+        box-shadow:
+          0 0 26px var(--planet-glow),
+          7px 8px 0 rgba(0, 0, 0, 0.36);
+        transition:
+          box-shadow 160ms ease,
+          filter 160ms ease,
+          transform 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .planet-title {
+        position: relative;
+        z-index: 1;
+        width: max-content;
+        max-width: 154px;
+        margin-top: 12px;
+        font-size: clamp(0.92rem, 1.8vw, 1.18rem);
+        line-height: 1;
+      }
+
+      .planet-sprite:focus-visible {
+        outline: none;
+      }
+
+      .planet-sprite:hover .planet-orb,
+      .planet-sprite:focus-visible .planet-orb {
+        border-color: #ffffff;
+        filter: saturate(1.25) brightness(1.12);
+        transform: translateY(-2px);
+        box-shadow:
+          0 0 34px var(--planet-glow),
+          9px 10px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      .planet-float:has(.planet-sprite:hover),
+      .planet-float:has(.planet-sprite:focus-visible) {
+        animation-play-state: paused;
+      }
+
+      .orbit-travel {
+        --planet-size: clamp(78px, 11vw, 116px);
+        --planet-x: clamp(190px, 24vw, 300px);
+        --planet-y: clamp(110px, 17vh, 170px);
+        --float-duration: 4.8s;
+        --float-delay: -1s;
+        --float-x: 10px;
+        --float-y: 12px;
+        --planet-image: url("../../public/planets/travel-earth.png");
+        --planet-glow: rgba(112, 184, 255, 0.9);
+      }
+
+      .orbit-ux {
+        --planet-size: clamp(82px, 12vw, 126px);
+        --planet-x: clamp(210px, 29vw, 355px);
+        --planet-y: clamp(-180px, -20vh, -125px);
+        --float-duration: 5.4s;
+        --float-delay: -2.4s;
+        --float-x: 12px;
+        --float-y: 14px;
+        --planet-image: url("../../public/planets/ux-neptune.png");
+        --planet-glow: rgba(80, 231, 255, 0.9);
+      }
+
+      .orbit-music {
+        --planet-size: clamp(80px, 11.6vw, 120px);
+        --planet-x: clamp(-325px, -31vw, -210px);
+        --planet-y: clamp(-190px, -22vh, -130px);
+        --float-duration: 5.1s;
+        --float-delay: -3.2s;
+        --float-x: 11px;
+        --float-y: 13px;
+        --planet-image: url("../../public/planets/music-mars.png");
+        --planet-glow: rgba(255, 122, 92, 0.88);
+      }
+
+      @keyframes planet-idle {
+        0%,
+        100% {
+          transform: translate(-50%, -50%)
+            translate(
+              calc(var(--planet-x) - var(--float-x)),
+              calc(var(--planet-y) - var(--float-y))
+            )
+            rotate(-1deg);
+        }
+
+        50% {
+          transform: translate(-50%, -50%)
+            translate(
+              calc(var(--planet-x) + var(--float-x)),
+              calc(var(--planet-y) + var(--float-y))
+            )
+            rotate(1deg);
+        }
+      }
+
+      @keyframes star-drift {
+        to {
+          background-position:
+            92px 92px,
+            176px 190px,
+            260px 206px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .orbital-stage {
+          min-height: 610px;
+          height: calc(100svh - 116px);
+        }
+
+        .sophie-core {
+          width: min(78vw, 320px);
+        }
+
+        h1 {
+          font-size: clamp(1.35rem, 6.4vw, 1.55rem);
+        }
+
+        .orbit-travel {
+          --planet-size: 66px;
+          --planet-x: clamp(102px, 29vw, 116px);
+          --planet-y: clamp(82px, 12vh, 104px);
+          --float-x: 6px;
+          --float-y: 7px;
+        }
+
+        .orbit-ux {
+          --planet-size: 68px;
+          --planet-x: clamp(104px, 30vw, 122px);
+          --planet-y: clamp(-150px, -18vh, -112px);
+          --float-x: 6px;
+          --float-y: 7px;
+        }
+
+        .orbit-music {
+          --planet-size: 68px;
+          --planet-x: clamp(-126px, -32vw, -106px);
+          --planet-y: clamp(-142px, -17vh, -110px);
+          --float-x: 6px;
+          --float-y: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="sophie-verse">
+      <div class="stars stars-a"></div>
+      <div class="stars stars-b"></div>
+      <div class="pixel-grid"></div>
+      <div class="scanlines"></div>
+
+      <section class="orbital-stage" aria-label="Sophie-verse planets">
+        <div class="sophie-core">
+          <h1>
+            <span>Welcome to the</span>
+            <span>Sophie-verse</span>
+          </h1>
+        </div>
+
+        <div class="planet-float orbit-travel">
+          <a aria-label="Go to Travel" class="planet-sprite" href="travel.html">
+            <span aria-hidden="true" class="planet-orb"></span>
+            <span class="planet-title">Travel</span>
+          </a>
+        </div>
+
+        <div class="planet-float orbit-ux">
+          <a aria-label="Go to UX Design Work" class="planet-sprite" href="ux-design.html">
+            <span aria-hidden="true" class="planet-orb"></span>
+            <span class="planet-title">UX Design Work</span>
+          </a>
+        </div>
+
+        <div class="planet-float orbit-music">
+          <a aria-label="Go to Music" class="planet-sprite" href="music.html">
+            <span aria-hidden="true" class="planet-orb"></span>
+            <span class="planet-title">Music</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
